@@ -1,0 +1,8 @@
+{
+  "keys": [
+    {"platform":"kilo","label":"NightFall anonymous free"},
+    {"platform":"ovh","label":"NightFall anonymous free"},
+    {"platform":"aihorde","label":"NightFall anonymous free"}
+  ],
+  "routing": {"strategy":"balanced"}
+}
