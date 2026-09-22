@@ -39,6 +39,20 @@ export const TRANSCRIPTION_PLATFORMS = new Set(['groq', 'cloudflare']);
 // meta_json column — see TranscriptionMeta below.
 export type MediaModality = 'image' | 'video' | 'audio' | 'transcription';
 
+/** Restore NightFall's verified anonymous image baseline if a remote catalog omits it. */
+export function ensureAnonymousMediaBaseline(): void {
+  const db = getDb();
+  const upsert = db.prepare(`
+    INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled, quota_label, meta_json)
+    VALUES ('pollinations', @modelId, @displayName, 'image', @priority, 1, 'anonymous free', NULL)
+    ON CONFLICT(platform, model_id) DO UPDATE SET
+      display_name=excluded.display_name, modality='image', priority=excluded.priority,
+      enabled=1, quota_label=excluded.quota_label
+  `);
+  upsert.run({ modelId: 'flux', displayName: 'Pollinations Flux', priority: 1 });
+  upsert.run({ modelId: 'turbo', displayName: 'Pollinations Turbo', priority: 2 });
+}
+
 export interface MediaModelRow {
   id: number;
   platform: string;
