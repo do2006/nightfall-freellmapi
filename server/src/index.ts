@@ -85,6 +85,9 @@ async function main() {
     console.log(`Proxy endpoint: http://${display}:${PORT}/v1/chat/completions`);
     startHealthChecker(scheduler);
     startCatalogSync(scheduler);
+  // Catalog sync may prune media rows omitted by upstream; restore NightFall's
+  // verified anonymous baseline after the initial cached/remote sync as well.
+  setTimeout(() => ensureAnonymousMediaBaseline(), 2000);
     startCooldownProbe(scheduler);
     startDbBackupPump(getDb(), scheduler, config.dbPath ?? undefined);
     startBackupScheduler(scheduler);
